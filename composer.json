@@ -1,0 +1,26 @@
+{
+    "name": "clinica/sistema-citas",
+    "description": "Sistema de gestión de citas médicas aplicando SOLID",
+    "type": "project",
+    "require": {
+        "php": ">=8.0",
+        "ext-mysqli": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Model\\": "src/Model/",
+            "Service\\": "src/Service/",
+            "Repository\\": "src/Repository/",
+            "DTO\\": "src/DTO/",
+            "Exception\\": "src/Exception/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    }
+}
