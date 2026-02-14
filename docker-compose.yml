@@ -11,6 +11,11 @@ services:
       - .:/var/www/html
     ports:
       - "8080:80"
+    environment:
+      DB_HOST: db
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      DB_DATABASE: clinica
     depends_on:
       - db
 
@@ -19,9 +24,9 @@ services:
     container_name: clinic_db
     environment:
       MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: clinic
-      MYSQL_USER: clinic
-      MYSQL_PASSWORD: clinic
+      MYSQL_DATABASE: clinica
+      MYSQL_USER: clinica
+      MYSQL_PASSWORD: clinica
     ports:
       - "3307:3306"
     volumes:
