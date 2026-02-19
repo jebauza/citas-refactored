@@ -11,6 +11,7 @@ require_once __DIR__ . '/src/Repository/AppointmentRepository.php';
 require_once __DIR__ . '/src/Repository/DatabaseConnection.php';
 require_once __DIR__ . '/src/Repository/MySQLAppointmentRepository.php';
 require_once __DIR__ . '/src/Service/AppointmentService.php';
+require_once __DIR__ . '/src/DTO/CreateAppointmentRequest.php';
 
 echo "=== Test createAppointment with MySQL ===\n\n";
 
@@ -22,14 +23,16 @@ $service = new Service\AppointmentService($repository, $dateTimeHelper);
 // Case 1: Normal 30-minute appointment
 echo "1. Creating normal appointment (30 min)...\n";
 try {
-    $id = $service->createAppointment(
-        patientId: 1,        // Juan García
-        dentistId: 1,        // Dr. Carlos Mendoza
-        date: '2026-03-01',
-        time: '10:00',
-        durationMinutes: 30,
-        reason: 'Dental cleaning'
-    );
+    $request = DTO\CreateAppointmentRequest::fromArray([
+        'paciente_id' => 1,
+        'dentista_id' => 1,
+        'fecha' => '2026-03-01',
+        'hora' => '10:00',
+        'duracion' => 30,
+        'motivo' => 'Dental cleaning'
+    ]);
+
+    $id = $service->createAppointmentFromRequest($request);
     echo "   OK - Appointment created with ID: $id\n\n";
 } catch (\Throwable $e) {
     echo "   ERROR: " . $e->getMessage() . "\n\n";
@@ -38,14 +41,16 @@ try {
 // Case 2: Appointment with custom duration (60 min)
 echo "2. Creating 60-minute appointment...\n";
 try {
-    $id = $service->createAppointment(
-        patientId: 2,        // María López
-        dentistId: 3,        // Dr. Luis Fernández
-        date: '2026-03-02',
-        time: '14:30',
-        durationMinutes: 60,
-        reason: 'Lower molar root canal'
-    );
+    $request = DTO\CreateAppointmentRequest::fromArray([
+        'paciente_id' => 2,
+        'dentista_id' => 3,
+        'fecha' => '2026-03-02',
+        'hora' => '14:30',
+        'duracion' => 60,
+        'motivo' => 'Lower molar root canal'
+    ]);
+
+    $id = $service->createAppointmentFromRequest($request);
     echo "   OK - Appointment created with ID: $id\n\n";
 } catch (\Throwable $e) {
     echo "   ERROR: " . $e->getMessage() . "\n\n";
@@ -54,14 +59,16 @@ try {
 // Case 3: Duration 0 (should use default 30 min)
 echo "3. Creating appointment with duration 0 (default 30 min)...\n";
 try {
-    $id = $service->createAppointment(
-        patientId: 3,        // Pedro Sánchez
-        dentistId: 2,        // Dra. Ana Ruiz
-        date: '2026-03-03',
-        time: '09:00',
-        durationMinutes: 0,
-        reason: 'Orthodontics consultation'
-    );
+    $request = DTO\CreateAppointmentRequest::fromArray([
+        'paciente_id' => 3,
+        'dentista_id' => 2,
+        'fecha' => '2026-03-03',
+        'hora' => '09:00',
+        'duracion' => 0,
+        'motivo' => 'Orthodontics consultation'
+    ]);
+
+    $id = $service->createAppointmentFromRequest($request);
     echo "   OK - Appointment created with ID: $id\n\n";
 } catch (\Throwable $e) {
     echo "   ERROR: " . $e->getMessage() . "\n\n";
@@ -70,7 +77,16 @@ try {
 // Case 4: Error - empty reason
 echo "4. Creating appointment with empty reason (should fail)...\n";
 try {
-    $service->createAppointment(1, 1, '2026-03-04', '11:00', 30, '');
+    $request = DTO\CreateAppointmentRequest::fromArray([
+        'paciente_id' => 1,
+        'dentista_id' => 1,
+        'fecha' => '2026-03-04',
+        'hora' => '11:00',
+        'duracion' => 30,
+        'motivo' => ''
+    ]);
+
+    $service->createAppointmentFromRequest($request);
     echo "   FAIL - No exception thrown\n\n";
 } catch (Exception\InvalidAppointmentException $e) {
     echo "   OK - Expected error: " . $e->getMessage() . "\n\n";
@@ -81,7 +97,16 @@ try {
 // Case 5: Error - invalid patient_id
 echo "5. Creating appointment with patient_id = 0 (should fail)...\n";
 try {
-    $service->createAppointment(0, 1, '2026-03-04', '11:00', 30, 'Test');
+    $request = DTO\CreateAppointmentRequest::fromArray([
+        'paciente_id' => 0,
+        'dentista_id' => 1,
+        'fecha' => '2026-03-04',
+        'hora' => '11:00',
+        'duracion' => 30,
+        'motivo' => 'Test'
+    ]);
+
+    $service->createAppointmentFromRequest($request);
     echo "   FAIL - No exception thrown\n\n";
 } catch (Exception\InvalidAppointmentException $e) {
     echo "   OK - Expected error: " . $e->getMessage() . "\n\n";

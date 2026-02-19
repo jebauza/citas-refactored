@@ -7,6 +7,7 @@ namespace Service;
 use Helper\DateTimeHelper;
 use Model\Appointment;
 use ValueObject\DateTimeRange;
+use DTO\CreateAppointmentRequest;
 use Repository\AppointmentRepository;
 
 final class AppointmentService
@@ -45,5 +46,17 @@ final class AppointmentService
         $this->repository->save($appointment);
 
         return $appointment->getId();
+    }
+
+    public function createAppointmentFromRequest(CreateAppointmentRequest $request): int
+    {
+        return $this->createAppointment(
+            $request->getPatientId(),
+            $request->getDentistId(),
+            $request->getDate(),
+            $request->getTime(),
+            $request->getDuration(),
+            $request->getReason()
+        );
     }
 }
